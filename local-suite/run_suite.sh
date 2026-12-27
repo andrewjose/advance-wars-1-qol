@@ -60,6 +60,7 @@ W="$TOP/work"
 rm -rf "$W"; mkdir -p "$W/test" "$W/tools" "$W/tmp"
 [ -d "$PROJ/test" ] && [ -d "$PROJ/tools" ] || die "expected \"$PROJ/test\" and \"$PROJ/tools\""
 (cd "$PROJ/test" && cp ./*.py ./*.sh "$W/test/" && cp -r scripts expected "$W/test/")
+mkdir -p "$W/src"; cp "$PROJ/src/config.h" "$W/src/"   # drawcheck.py reads the build settings
 cp "$PROJ/tools/gbarun.c" "$PROJ/tools/run.py" "$W/tools/"
 # copies edited on Windows may carry CR line endings, which bash cannot run
 find "$W/test" "$W/tools" -type f -exec sed -i 's/\r$//' {} +

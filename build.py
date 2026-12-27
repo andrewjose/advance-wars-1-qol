@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""build.py [BASE.gba] : build "Advance Wars 1 QoL v0.1 - threat range".
+"""build.py [BASE.gba] : build "Advance Wars 1 QoL v0.1.1 - threat range".
 
 BASE defaults to base.gba next to this script; it must be Advance Wars (USA) Rev 0.
 Needs Python 3 and the arm-none-eabi gcc/binutils on PATH (Debian/Ubuntu/WSL: gcc-arm-none-eabi).
-Writes out/aw1-qol-v0.1-threat-range.gba plus .ips and .bps patches. Intermediates go to out/obj/.
+Writes out/aw1-qol-v0.1.1-threat-range.gba plus .ips and .bps patches. Intermediates go to out/obj/.
 The output is byte-identical between runs with the same compiler version."""
 import hashlib, os, struct, subprocess, sys, zlib
 
@@ -11,11 +11,11 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'out')
 OBJ = os.path.join(OUT, 'obj')
-NAME = 'aw1-qol-v0.1-threat-range'
+NAME = 'aw1-qol-v0.1.1-threat-range'
 BASE_SHA1 = 'd0a0a4cfe9b95ac7118f7ef476f014ca0242eb65'
 ROM_START = 0x08000000
 CODE_ADDR = 0x083F7B80
-VERSION_TEXT = b'AW1QoL v0.1\0'
+VERSION_TEXT = b'AW1QoL v0.1.1\0'
 CFLAGS = ['-mthumb', '-mcpu=arm7tdmi', '-Os', '-ffreestanding', '-fno-builtin', '-nostdlib', '-mlong-calls',
           '-Wall', '-Wextra', '-Werror']
 # name, address of the 4-byte "bl" to redirect, its original bytes, new target symbol

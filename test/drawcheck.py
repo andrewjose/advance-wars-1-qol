@@ -7,7 +7,7 @@ map; at each stop every on-screen map cell of the range overlay (BG0 buffer 0x02
   threatened only       checker (top-left and bottom-right tiles), bank 10
   neither               blank
 Then B: palette banks 10 and 11 must be what they were before R was pressed.  Exit 1 on any difference."""
-import os, sys, struct, subprocess, tempfile
+import os, sys, struct, subprocess, tempfile, re
 T = os.path.dirname(os.path.abspath(__file__)); G = os.path.join(T, '..', 'tools', 'gbarun')
 ROM = sys.argv[1]; D = tempfile.mkdtemp(prefix='draw-')
 enemies = []
@@ -24,6 +24,7 @@ for n, moves in enumerate(stops):
 L += ['tap B', 'wait 90', f'dump 0x03001EF0 0x200 {D}/pal1']
 p = subprocess.run([G, ROM, '-'], input='\n'.join(L) + '\n', text=True, capture_output=True)
 if p.returncode: print('gbarun failed', p.returncode, p.stdout[-500:], p.stderr[-500:]); sys.exit(1)
+ONLY_IN_RANGE = bool(int(re.search(r'THREAT_ONLY_IN_RANGE\s+(\d)', open(os.path.join(T, '..', 'src', 'config.h')).read()).group(1)))
 M, BG, MASK = 0x157F8, 0x12B40, 0x3E014
 bad, seen = [], {'reach+threat': 0, 'reach': 0, 'threat': 0, 'blank': 0}
 cams = []
@@ -41,7 +42,7 @@ for n in range(len(stops)):
             checker = tile == [0x170, 0x174, 0x174, 0x173] and bank[0] == bank[3] == 10
             if reach and th: kind, ok = 'reach+threat', stripes and bank == [10] * 4
             elif reach: kind, ok = 'reach', stripes and 10 not in bank
-            elif th: kind, ok = 'threat', checker
+            elif th: kind, ok = 'threat', (tile == [0x174] * 4 if ONLY_IN_RANGE else checker)
             else: kind, ok = 'blank', tile == [0x174] * 4
             seen[kind] += 1
             if not ok: bad.append((n, x, y, kind, [hex(v) for v in q]))

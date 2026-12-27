@@ -83,7 +83,7 @@ colours can only brighten; tuning the 15 colours is step 7.
 | D7 | Weapon rule | Enemy counts if `secondary[enemy][target] != 0`, or it is a direct unit with primary ammo > 0 and `primary[enemy][target] != 0`. Indirect units need ammo > 0 and a non-zero primary entry. A dived submarine target uses the dived table for the primary. | Same table reads as the game's damage routine `0x08022BD0` **[ST]**; 1 % entries count. | none |
 | D8 | Weather and CO powers | **Current** weather, current CO, current power state of each enemy army. Fuel limits movement as in the game. | The game's own function computes this. Next turn's random weather or a power the enemy has not used yet cannot be known. | none |
 | D9 | Indirect units | Ring `minRange..maxRange (+CO range bonus)` around where they stand; they never move. | Game rule. | none |
-| D10 | Which tiles are marked | All threatened tiles on the map, also outside the movement range (checker). | Andrew: "every tile". | `THREAT_ONLY_IN_RANGE 1`: do not draw the checker. |
+| D10 | Which tiles are marked | All threatened tiles on the map, also outside the movement range (checker). | Andrew: "every tile". | `THREAT_ONLY_IN_RANGE 1`: do not draw the checker. **Set to 1 in v0.1.1 at Andrew's request.** |
 | D11 | Sticky toggle vs one-shot | Sticky, default off, RAM only (never saved). | No save-format change; vanilla look until asked for. | `THREAT_DEFAULT_ON 1` |
 | D12 | Enemy turn / CPU / link partner's turn | Feature inactive. | "Player turn only": cursor state 1 exists only on a human turn of the local player. | none |
 | D13 | Toggle sound | sfx `0x67` | Feedback that R did something while the computation runs. | `THREAT_BEEP 0` |

@@ -2,6 +2,7 @@
 
 A quality-of-life hack for Advance Wars (GBA, USA, Rev 0).
 
+- **v0.1.1:** threat colours only on tiles the unit can move to.
 - **v0.1: threat range.** Select a unit and press R to see where enemies could attack it on their next turn.
 - **Later: turn rewind.** Limited rewinds per map, back to the start of your turn.
 

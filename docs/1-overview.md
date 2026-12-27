@@ -6,7 +6,6 @@
 |---|---|
 | Blue | You can move here, and no enemy you can see can hit you |
 | Orange-red | You can move here, but at least one enemy you can see can hit you |
-| Orange-red checkerboard | You can't get here this turn, but an enemy could hit you there |
 
 Press **R** again to switch it off. It stays on for the next units you select until you turn it off. It starts off each time you power on.
 

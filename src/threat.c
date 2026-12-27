@@ -49,7 +49,7 @@ extern struct Threat gThreat;
 #define MAGIC 0x31524854u   /* "THR1" */
 
 /* Lets anyone identify a patched ROM. */
-__attribute__((used)) static const char kVersion[] = "AW1QoL v0.1";
+__attribute__((used)) static const char kVersion[] = "AW1QoL v0.1.1";
 
 /* The game reads 15 colours starting at a phase of 0..14, so the cycle is stored twice. */
 static const u16 kRedCycle[2 * CYCLE_LEN] = { THREAT_RED_CYCLE, THREAT_RED_CYCLE };

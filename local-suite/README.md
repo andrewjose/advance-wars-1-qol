@@ -47,7 +47,7 @@ Options: `--rom PATH`, `--base PATH`, `--jobs N` (default: all cores). In PowerS
 
 To test a particular build:
 
-    bash "/path/to/advance-wars-1-qol/local-suite/run_suite.sh" --quick --rom "/path/to/advance-wars-1-qol/Advance Wars 1 QoL v0.1 threat range/aw1-qol-v0.1-threat-range.gba"
+    bash "/path/to/advance-wars-1-qol/local-suite/run_suite.sh" --quick --rom "/path/to/advance-wars-1-qol/Advance Wars 1 QoL v0.1.1 - no checkerboard/aw1-qol-v0.1.1-threat-range.gba"
 
 (Adjust the folder and file name to the build you have.)
 

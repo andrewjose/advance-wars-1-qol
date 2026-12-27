@@ -5,7 +5,7 @@
 
 #define THREAT_SELF_BLOCKS      0   /* D1: 1 = the selected unit's body blocks enemy movement          */
 #define THREAT_STOP_ON_OCCUPIED 0   /* D4: 1 = an enemy may "stop" on a tile held by another unit      */
-#define THREAT_ONLY_IN_RANGE    0   /* D10: 1 = no checker on threatened tiles outside your move range */
+#define THREAT_ONLY_IN_RANGE    1   /* D10: 1 = no checker on threatened tiles outside your move range (v0.1.1) */
 #define THREAT_DEFAULT_ON       0   /* D11: 1 = the view is on after power-on                          */
 #define THREAT_BEEP             1   /* D13: 0 = R makes no sound                                       */
 #define THREAT_ENEMY_POWER_EXPIRES 1 /* D8: 1 = an enemy CO power active now is ignored (see threat.c)   */

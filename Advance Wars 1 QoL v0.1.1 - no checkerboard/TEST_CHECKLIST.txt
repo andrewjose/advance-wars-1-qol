@@ -1,0 +1,35 @@
+ADVANCE WARS 1 QoL v0.1.1 - THREAT RANGE - TEST CHECKLIST
+
+Select a unit with A, then press R. Press R again to switch it off.
+  Blue             you can move here and no visible enemy can hit you
+  Orange-red       you can move here, but a visible enemy can hit you
+  No colour        out of your reach this turn
+
+Each ROM in "playtest saves" has its own save.
+From power-on: START, START, A, A (Vs. Mode, then Continue).
+
+1 OPEN FIELD    Infantry: Up, A, R.   Tank: Down, A, R.
+  - Can you tell blue and orange apart at a glance on the handheld?
+  - Move onto a blue tile, end the turn. Are you left alone?
+2 COPTER        B Copter: Up, A, R.   Infantry: Left, A, R.
+  - The picture must change between the two: artillery can't hit the copter.
+3 SEA           Cruiser: Down, A, R.  Battleship: Left, A, R.  Sub: Right, Right, Down, A, R.
+  - Is blue readable on the water?
+4 FOG           Tank: Up, A, R.       Infantry: Right, A, R.
+  - Enemies you can't see must not show up in any way.
+5 THREE PLAYERS Infantry: Up, A, R.   Tank: Left, Up, A, R.
+  - Blue Moon is your ally here. Only Green Earth should threaten you.
+6 BIG MAP       Infantry: Up, A, R.   Tank: Up, Up, Right, A, R.
+  - The colours take a second or two. Does the cursor stay smooth meanwhile?
+
+ALSO
+  - Is R the right button? Would you rather have it on by default?
+  - Play a normal battle or two. Anything that looks or feels different with R off?
+
+KNOWN
+  - Off in Field Training on purpose.
+  - Many enemy fighters can make the game drop a few frames while it calculates.
+  - Random weather setting: if rain or snow clears before an enemy moves, it reaches
+    further than shown.
+  - A dived sub gets a few extra warning tiles.
+  - Not tested: real GBA hardware, link cable, later campaign missions.

@@ -11,7 +11,7 @@ Target: Advance Wars (USA) Rev 0, SHA-1 `d0a0a4cfe9b95ac7118f7ef476f014ca0242eb6
 | `0x0802035A` | `bl 0x080118E4` in ShowRangeOverlay | `Threat_OnShowRange` |
 | `0x080203BE` | `bl 0x080118E4` in HideRangeOverlay | `Threat_OnHideRange` |
 
-New code starts at `0x083F7B80` (33,920 bytes of `0xFF`). State lives at `0x0203E000`. The text `AW1QoL v0.1` identifies a build.
+New code starts at `0x083F7B80` (33,920 bytes of `0xFF`). State lives at `0x0203E000`. The text `AW1QoL v0.1.1` (or an earlier version number) identifies a build.
 
 ## Shipped behaviour that differs from the spec
 `src/config.h` holds every choice; `../review/REVIEW-v0.1.md` has the evidence. Spec sections 2.2 and 8 and decision D8 are superseded by this list.
