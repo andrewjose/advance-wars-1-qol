@@ -1,0 +1,13 @@
+# Known, accepted behaviour. One entry per line:   <regular expression>  ##  <explanation shown in the summary>
+# A failed job counts as KNOWN only if every one of its failure lines matches an entry here; anything else is a NEW FAILURE.
+# "severe slowdown" (more than 10% of logic frames lost) and "never finished" are deliberately not covered.
+^stress-\S*-(fighter|bomber)-seed\d+: dropped \d+ logic frames$  ##  Massed Fighters/Bombers: the game's own movement fill takes longer than one frame (spec section 10). Music is not affected.
+#
+# Accepted behaviour that no job here reports (listed so it is not filed again):
+# - A dived submarine is over-warned: tiles are marked for an enemy Cruiser or Sub that is not yet next to it, although the
+#   game offers no Fire in that case (the sub is not visible to them until a unit stands next to it). Safe side.
+# - Random weather: the mask uses the current weather for enemies that move after it has run out or been rerolled, so their
+#   reach can differ from what is shown. Only Olaf's own snow is corrected.
+#
+# - A plane, copter or ship that will crash from lack of fuel at the start of its turn still marks its tiles. Over-warns. The model
+#   follows v0.1 here (option crash='count' in test/threat_model.py).

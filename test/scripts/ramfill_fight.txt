@@ -1,0 +1,28 @@
+# RAM-free test through a battle animation. Needs states/c_bat_nofog.st (make_states.sh).
+# Pokes enemy infantry B1 next to infantry A2 and attacks with it. Run: python3 tools/run.py base.gba test/scripts/ramfill_fight.txt
+state_load @T@/states/c_bat_nofog.st
+wait 5
+fill 0x0203E000 0x2000 0xA5
+poke8 0x0201A242 2
+poke8 0x0201A243 5
+poke8 0x02015851 0
+poke8 0x02015D59 0
+poke8 0x02015857 0x41
+poke8 0x02015D5F 0x41
+tap UP
+wait 20
+tap UP
+wait 20
+tap RIGHT
+wait 20
+tap RIGHT
+wait 30
+tap A
+wait 40
+tap A
+wait 60
+tap A
+wait 60
+tap A
+wait 800
+checkfill 0x0203E000 0x2000 0xA5

@@ -1,0 +1,107 @@
+# RAM-free test: same inputs as build_states.txt, but fills candidate free RAM (0x0203E000..0x0203FFFF) after boot and checks it. Run: python3 tools/run.py base.gba test/scripts/ramfill_test.txt
+wait 40
+fill 0x0203E000 0x2000 0xA5
+wait 260
+tap START
+wait 200
+tap START
+wait 200
+tap A
+wait 200
+tap A
+wait 150
+tap A
+wait 60
+tap START
+wait 30
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap RIGHT
+wait 20
+tap A
+wait 120
+taps A 6
+wait 120
+taps A 6
+wait 120
+shot @T@/shots/c1.ppm
+checkfill 0x0203E000 0x2000 0xA5
+tap A
+wait 60
+tap A
+wait 60
+tap RIGHT
+wait 20
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 120
+taps A 4
+wait 200
+shot @T@/shots/c2.ppm
+tap A
+wait 120
+shot @T@/shots/c3.ppm
+tap UP
+wait 40
+tap UP
+wait 40
+tap A
+wait 150
+tap A
+wait 150
+tap A
+wait 150
+tap A
+wait 100
+tap DOWN
+wait 30
+tap A
+wait 500
+shot @T@/shots/c4.ppm
+checkfill 0x0203E000 0x2000 0xA5
+# play: select infantry, move, wait; tank attack later; end turn; AI turn
+tap UP
+wait 20
+tap UP
+wait 20
+tap RIGHT
+wait 30
+tap A
+wait 40
+tap UP
+wait 20
+tap A
+wait 60
+shot @T@/shots/c5.ppm
+tap A
+wait 60
+tap B
+wait 20
+tap SELECT
+wait 40
+tap UP
+wait 20
+shot @T@/shots/c6.ppm
+tap A
+wait 60
+tap A
+wait 900
+shot @T@/shots/c7.ppm
+checkfill 0x0203E000 0x2000 0xA5
