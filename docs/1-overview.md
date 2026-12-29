@@ -1,4 +1,8 @@
-# Threat range, in plain words
+# What this hack does, in plain words
+
+Two additions to Advance Wars: **threat range** (v0.1) and **turn rewind** (v0.2).
+
+## Threat range
 
 **What it does.** Select one of your units and press **R**. The map now shows where that unit could be attacked on the enemy's next turn.
 
@@ -25,3 +29,19 @@ Press **R** again to switch it off. It stays on for the next units you select un
 - With very large armies the colours take a second or two to appear. You can keep playing while it works them out.
 
 Everything else about the game is the same.
+
+## Turn rewind
+
+Made a mistake? Open the map menu (A or SELECT on an empty tile) and pick **Rewind**. After a `No` / `Restart` question, your turn starts over: your units are back where they were, money spent is returned, captured cities are uncaptured, a used CO power is available again.
+
+The number after the word is how many rewinds you have left: **3 per map**. In a game with several human players, each has their own 3, and can only restart their own turn.
+
+**Things to know**
+
+- Luck: the rewind puts the game's luck back exactly as it was. But the original game keeps rolling while you are choosing a target, so the same attack can still come out a few points different, depending on how long that screen was open. That is how the original works, with or without a rewind.
+- What you saw through fog stays in your head, not on the map.
+- It goes back to the start of **this** turn only. There is no going back further.
+- If you save, reset and continue, the point you continued from counts as the start of the turn, and you have 3 rewinds again if the power was off in between. Nothing about rewinds is written to your save.
+- Options you changed during the turn (the Visual setting) go back too.
+- It is not offered in Field Training or over the link cable.
+- The screen redraws once, taking about a quarter of a second.

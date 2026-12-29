@@ -9,6 +9,17 @@ disassembly only. Paths are relative to the project folder.
 
 Roles: Sonnet implements sections 6 to 12 in the order of section 12. The reviewer checks sections 3, 5, 10, 11, 13.
 
+**Corrections after the review (they win over the text below; reasons in `../review/REVIEW-v0.2.md`):**
+
+- Maps are not limited to 30x20. Stock maps go up to 46x28 (1288 cells) and 39 rows; only design maps stop at 600 cells.
+- `gRewind` is at `0x0203EA80` (section 8 says `0x0203E500`), because `gThreat` had to grow. It ends at `0x0203FE87`.
+- The tile plane is saved and written back on design maps only. Other maps rely on the blob's list, as the original's Continue does.
+- `uses` is also refilled when mode or map id differ from the last snapshot (another battle was continued).
+- Section 1 and 2.4 on luck: the original draws a random number every frame while a target is being chosen, so luck does depend on how long that screen is open, also after a rewind.
+- The refill after Continue needs a power cycle; the soft reset keeps the RAM.
+- `REWIND_ENABLE 0` no longer equals v0.1.1: the map-size fix is in the threat view itself.
+- H5 costs up to 324,000 cycles on the largest maps.
+
 ---
 
 ## 1. Summary
@@ -414,7 +425,7 @@ themes; the song id before and after is the same (RT, 0xD1 for Andy).
 | Stale snapshot from another battle | `MenuState` compares day, army, mode, map id; H5 replaces the snapshot before a human can open a menu |
 | H5 pass after our restore is the only place `restoring` is cleared | if the restored army were not human the flag would stick; cannot happen (same army), still clear `restoring` whenever a new snapshot would be taken: treat `restoring && (snapArmy != CUR_ARMY || snapDay != DAY)` as a normal pass |
 | Terrain list overflow | 5.2: no snapshot, entry hidden that turn |
-| Map larger than 600 cells | impossible in AW1; run-time check, no snapshot |
+| Design map larger than 600 cells | impossible; run-time check, no snapshot |
 | The 0x0202D000 buffer holds something at H5 time | it is the save buffer, used only transiently (5.4); the original overwrites it from the same idle context when the player picks Save |
 | Player holds A through the redraw | the game's Rebuild waits; nothing else observed. Covered by a test (11.3 K) |
 | Threat view | rewind is only reachable from the map menu (cursor idle), where v0.1 holds no borrowed palettes or blend values. Guard anyway (9.4) |

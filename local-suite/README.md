@@ -1,4 +1,4 @@
-# Local test suite: Advance Wars 1 QoL (threat range)
+# Local test suite: Advance Wars 1 QoL (threat range, turn rewind)
 
 Runs the hack in a headless mGBA under WSL2 and checks it. No window, no emulator GUI.
 
@@ -47,7 +47,7 @@ Options: `--rom PATH`, `--base PATH`, `--jobs N` (default: all cores). In PowerS
 
 To test a particular build:
 
-    bash "/path/to/advance-wars-1-qol/local-suite/run_suite.sh" --quick --rom "/path/to/advance-wars-1-qol/Advance Wars 1 QoL v0.1.1 - no checkerboard/aw1-qol-v0.1.1-threat-range.gba"
+    bash "/path/to/advance-wars-1-qol/local-suite/run_suite.sh" --quick --rom "/path/to/advance-wars-1-qol/archived/Advance Wars 1 QoL v0.1.1 - no checkerboard/aw1-qol-v0.1.1-threat-range.gba"
 
 (Adjust the folder and file name to the build you have.)
 
@@ -56,18 +56,27 @@ To test a particular build:
 | Check | What it does | Quick | Full |
 |---|---|---|---|
 | setup-states | builds the save states from the base ROM | yes | yes |
-| vanilla-equivalence | with the view unused, the hack leaves game RAM and screen like the base ROM | yes | yes |
+| vanilla-equivalence | with neither feature used, the named battle state stays equal to the base ROM's | yes | yes |
 | smoke | the main behaviours of the feature | yes | yes |
 | draw-scroll | overlay tiles match the mask after scrolling to all four corners; palettes restored | yes | yes |
 | fuzz | random unit layouts (incl. enemies resupplied at turn start, Olaf's snow), the ROM's mask against an independent Python model | 220 cases | 32,000 cases |
 | stress | 50 units per enemy army: tick cost and dropped frames | fighter, tank; 3 map sizes | 7 unit types, 3 map sizes, 4 seeds |
 | soak | random button input, game-state invariants | 4 runs, 7,000 inputs | 40 runs, 800,000 inputs |
+| rw-eq | rewind gives back the turn start, and the same moves afterwards give the same game | 10 scenarios | 10 scenarios |
+| fuzz-32x39, stress-32x39 | the same as fuzz and stress on a map with more than 20 rows and 600 tiles; runs with the rewind checks | 40 cases | 1,000 cases |
+| rw-veq | with rewind unused the game stays in step with the base ROM | 2 scenarios | 6 scenarios |
+| rw-screen | after a rewind the screen is that of the turn start | 1 scenario | 6 scenarios |
+| rw-ui, rw-training, rw-garbage, rw-place, rw-timing, rw-debugload | menu entry and counters, confirm menu, Field Training, power-on garbage, hook cost, negative control | yes | yes |
+| rw-continue, rw-hold, rw-long | Save and Continue, A held through the redraw, ten days with a rewind each day | - | yes |
+| rw-monkey | random inputs, then rewind | 3 seeds x 150 inputs, 3 scenarios | 60 seeds x 400 inputs, 6 scenarios |
 | ramfill | on the BASE ROM: nothing else writes the hack's RAM block (0x0203E000..0x0203FFFF) | 12 scenes, 1 fill pattern | 12 scenes, 2 patterns (also shows it is not read) |
 
 Time:
 
-* Quick: about 2 to 3 minutes on a multi-core PC.
-* Full: estimated 30 to 60 minutes on 8 cores / 16 threads. This is extrapolated from single jobs timed on a 2-core cloud machine. Full mode has not been run end to end.
+* Quick: under 4 minutes on a 2-core cloud machine.
+* Full: the v0.1 jobs took 81 minutes in one run on a PC. The rewind jobs add about 7 minutes on 2 cores with 10 monkey seeds; the suite runs 60 seeds, so expect roughly half an hour or more. The full suite with v0.2 has not been run end to end.
+
+The rewind checks (`rw-*`) run only if the ROM under test has the rewind hooks. To run one by hand, see `../test/README.md`.
 
 ## Reading the summary
 
@@ -85,7 +94,7 @@ To accept a behaviour as known, add `regular expression ## explanation` to `know
 
 ## Not covered
 
-A real link-cable transfer, later Campaign missions, weather variants, real hardware. In a soak, map and army checks run only at checkpoints where the battle map is live.
+A real link-cable transfer (rewind is switched off there, untested), later Campaign missions, weather variants, real hardware. In a soak, map and army checks run only at checkpoints where the battle map is live.
 
 Single-Pak link: when a second GBA connects, the original game wipes all of EWRAM and runs a separate program. This was found by reading the code and has not been run.
 

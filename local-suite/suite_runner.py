@@ -18,6 +18,33 @@ class Job:
 def sh(script, *a): return ['bash', os.path.join(TEST, script)] + list(a)
 def py(script, *a): return [PY, os.path.join(TEST, script)] + [str(x) for x in a]
 
+def has_rewind(rom):
+    """the build hooks the turn start (H5, word at 0x08035034), so the rewind checks apply to it"""
+    at = lambda path: open(path, 'rb').read()[0x35034:0x35038]
+    return at(rom) != at(os.path.join(WORK, 'base.gba'))
+
+def rw(*a, weight):
+    name = 'rw-' + '-'.join(str(x) for x in a)
+    return Job(name, py('rw_tests.py', ROM, *a), r'(?m)^RW .+ PASS$', weight=weight)
+
+def rewind_jobs():
+    """turn rewind, spec/SPEC-v0.2.md section 11.3; weights are rough seconds, only used to start long jobs first"""
+    scen = ('sp', 'cpow', 'fog', 'wr', 'cp', 'big')
+    J = [Job('rw-debugload', py('rw_debugload.py'), r'RW DEBUGLOAD PASS', weight=3)]
+    J += [rw('eq', s, weight=6) for s in scen + ('tall', 'hq', 'join', 'snow')]
+    J += [Job('fuzz-32x39-seed400001', py('fuzz_diff.py', ROM, '0x0203E014', 1000 if FULL else 40, 400001), r'ALL OK',
+              {'STATE': 'tall_sel', 'ENEMY': '2,3,4', 'WAIT': '900'}, weight=300 if FULL else 14)]
+    J += [Job(f'stress-32x39-{t}-seed7', py('stress.py', ROM, 'tall_sel', et, st, 50, '2,3,4'), r'valid=', {'FRAMES': '900', 'SEED': '7'}, 1, stress=900)
+          for t, et, st in (('fighter', 16, 19), ('tank', 5, 1))]
+    J += [rw('veq', s, weight=5) for s in (scen if FULL else ('sp', 'cpow'))]
+    J += [rw('screen', s, weight=30) for s in (scen if FULL else ('sp',))]
+    J += [rw(c, weight=w) for c, w in (('ui', 20), ('training', 10), ('garbage', 5), ('timing', 8), ('place', 4))]
+    if FULL:
+        J += [rw('continue', weight=15), rw('hold', weight=5), rw('long', weight=120)]
+    seeds, inputs = (60, 400) if FULL else (3, 150)
+    J += [rw('monkey', s, seed, inputs, weight=inputs / 25) for s in (scen if FULL else ('sp', 'fog', 'big')) for seed in range(1, seeds + 1)]
+    return J
+
 def jobs():
     J = []
     J.append(Job('vanilla-equivalence', sh('vanilla_equiv.sh', ROM), r'VANILLA-EQUIVALENT: OK', weight=6))
@@ -55,6 +82,7 @@ def jobs():
     for sc in ('boot', 'animation', 'copower', 'save', 'training', 'campaign', 'warroom', 'design_editor', 'design_battle', 'fog', 'three_armies', 'menus'):
         J.append(Job(f'ramfill-{sc}', py('ramfill.py', sc, '--jobs', 1, '--out', os.path.join(WORK, 'ramfill', sc), *(['--full'] if FULL else [])),
                      r'RAMFILL ALL PASS', weight=20 if FULL else 4))
+    if has_rewind(ROM): J += rewind_jobs()
     return J
 
 def run(job, timeout):
@@ -86,7 +114,9 @@ def judge(job, rc):
         elif dropped > 0: job.sigs.append(f'{n}: dropped {dropped} logic frames')
         if mx > 300000: job.sigs.append(f'{n}: one tick took {mx} cycles (over 300000)')
         return
-    if rc == 0 and re.search(job.marker, text): return
+    if rc == 0 and re.search(job.marker, text):
+        job.note = next((l for l in lines if l.startswith('SKIP:')), '')
+        return
     found = [l[len('FAILSIG: '):] for l in lines if l.startswith('FAILSIG: ')]
     found += [l[:200] for l in lines if re.match(r'(FAIL |SOAK FAIL|FAILED |gbarun failed|mkstates:)', l)]
     diffs = [l for l in lines if re.match(r'seed \d+: DIFF', l)]
@@ -110,6 +140,9 @@ def main():
     known = known_list(); done = []
     print(f'suite: mode={MODE} workers={NJOBS}')
     setup = [Job('setup-states', sh('make_states.sh'), r'done-pyr'), Job('setup-states-2', py('mkstates.py'), r'mkstates OK')]
+    rewind = has_rewind(ROM)
+    if rewind: setup.append(Job('setup-states-rewind', py('rw_states.py'), r'rw_states OK'))
+    else: print('this ROM has no turn rewind: rewind checks are left out')
     for j in setup:
         print(f'building save states ({j.name}) ...', flush=True); run(j, 1800); done.append(j)
         if j.sigs: break
@@ -131,18 +164,23 @@ def main():
     npass = len(done) - len(new) - len(old)
     el = int(time.time() - t_start); stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     sha = hashlib.sha1(open(ROM, 'rb').read()).hexdigest()
-    S = [f'AW1 QoL threat range - test suite ({MODE})', f'date      {datetime.datetime.now():%Y-%m-%d %H:%M}', f'ROM       {ROM_NAME}',
+    S = [f'AW1 QoL (threat range, turn rewind) - test suite ({MODE})', f'date      {datetime.datetime.now():%Y-%m-%d %H:%M}', f'ROM       {ROM_NAME}',
          f'ROM SHA-1 {sha}', f'host      {" ".join(os.uname()[::2])}  workers={NJOBS}  libmgba={os.environ.get("MGBA_VERSION","?")}',
          f'duration  {el//60}m{el%60:02}s', '', f'PASS: {npass} of {len(done)} jobs']
     groups = {}
     for j in done:
         if not j.sigs:
-            g = j.name.split('-')[0]; groups[g] = groups.get(g, 0) + 1
+            g = '-'.join(j.name.split('-')[:2 if j.name.startswith('rw-') else 1]); groups[g] = groups.get(g, 0) + 1
     S.append('  ' + ', '.join(f'{g} {c}' for g, c in sorted(groups.items())))
     S += ['', f'NEW FAILURES: {len(new)}']
     for j in new:
         S += [f'  {s}' for s in j.sigs] + [f'    log: logs/{j.name}.log (in the .tgz)']
     if any(j.name.startswith('setup') for j in new): S.append('  Setup failed, so no tests ran.')
+    skipped = [j for j in done if j.name.startswith('rw-') and j.note.startswith('SKIP:') and not j.sigs]
+    if skipped:
+        S += ['', f'MONKEY RUNS THAT COULD NOT BE JUDGED (not counted as failures): {len(skipped)}']
+        S += [f'  {j.name}: {j.note}' for j in skipped]
+    if not rewind: S += ['', 'This ROM has no turn rewind: the rewind checks were not run.']
     S += ['', f'KNOWN ISSUES: {len(old)}']
     by = {}
     for j, hits in old: by.setdefault(hits[0], []).append(j.sigs[0])

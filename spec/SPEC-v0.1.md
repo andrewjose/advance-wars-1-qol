@@ -125,7 +125,7 @@ disassembly, and the ones marked [RT] were exercised.
 
 | Off | Field | Ev. |
 |---|---|---|
-| `0x00`, `0x02` | width, height (u16). Brace Range 15x10, Pyramid Cape 21x18; maximum 30x20 = 600 cells | RT |
+| `0x00`, `0x02` | width, height (u16). Brace Range 15x10, Pyramid Cape 21x18; maximum 30x20 = 600 cells **(wrong, only the map editor's limit: stock maps go up to 46x28 and 39 rows, see `../docs/3-technical.md`, "Map sizes")** | RT |
 | `0x04`, `0x06` | scroll x, y in pixels (s16) | ST |
 | `0x0C`, `0x0E` | camera x, y in cells (used by the overlay cell drawer) | ST+RT (prototype scroll test) |
 | `0x12` | **visible unit plane**: unit id per cell, only units the viewer may see | RT (fog on: enemy ids absent; dived sub absent) |
@@ -164,7 +164,7 @@ Terrain ids (table `0x082840E4`, stride `0x14`, name pointer first): 0 Out, 1 Pl
 | `0x030035EC` (u16) | cursor state: 0 idle, 1 unit selected, 4 action menu, 6 held-B range view (2, 3, 5, 7, 8 other) | RT for 0, 1, 4, 6 |
 | `0x03004464` | pointer to the selected unit record (valid in state 1) | RT |
 | `0x030041F8` (u8) | selected unit id | RT |
-| `0x03003600` | **row pointer table**, 20 words: `plane + rowOffset[y]` of the current working plane. Used by more than 100 functions | RT |
+| `0x03003600` | **row pointer table**, 40 words (corrected; 20 was wrong): `plane + rowOffset[y]` of the current working plane. Used by more than 100 functions | RT |
 | `0x030036C0` | flood work struct: `+0..+0x13` terrain costs, `+0x18` move points, `+0x1A` "units block" flag, `+0x1C..0x1F` army bits, `+0x20/+0x21` map width/height, `+0x22` blocking mask, `+0x24` queue A, `+0x59C` queue B (ends `0x030041D4`) | RT |
 | `0x0300446C`, `0x03004300`, `0x03004224`, `0x0300443C` | flood queue counters / pointers | RT |
 | `0x03000D8C` | function pointer to the flood (`0x0801CCD5`) | ST |
@@ -855,6 +855,8 @@ save and reload with the view on; Field Training lesson 1 still plays normally.
 ---------------------------------------------------------------------------------------------------------------------
 
 ## 16. Notes for the later turn-rewind version (found on the way, nothing verified beyond what is stated)
+
+**Superseded:** turn rewind is designed in `SPEC-v0.2.md`. The notes below on the RNG and free RAM are out of date.
 
 - State that defines a battle and would have to be snapshotted: `gMap` (`0x020157F8`, `0x473C` bytes, of which the planes at
   `+0x12`, `+0x51A`, `+0xA22`, `+0x1432`, `+0x193A`, `+0x1E42`, `+0x234A` matter), `gUnits` (`0x02019F34`, `0xC00`), the army

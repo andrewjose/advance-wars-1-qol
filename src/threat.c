@@ -33,7 +33,7 @@ struct Threat {
     u16 cur;                /* next unit id to examine; 0 = computation not started */
     u16 frames;             /* diagnostic: frames the computation took */
     u8 mask[MAX_CELLS];     /* 1 = threatened; same cell index as the map planes */
-    u8 scratch[0x260];      /* private movement plane for the enemy fills */
+    u8 scratch[MAX_CELLS];    /* private movement plane for the enemy fills */
     u16 savedBlendOverlay;  /* what the borrowed things held before */
     u16 savedBlendMap;
     u16 savedSafeBank[16];
@@ -42,14 +42,15 @@ _Static_assert(offsetof(struct Threat, borrowed) == 0x07, "layout");
 _Static_assert(offsetof(struct Threat, active) == 0x08, "hooks.s reads offset 8");
 _Static_assert(offsetof(struct Threat, cur) == 0x10, "layout");
 _Static_assert(offsetof(struct Threat, mask) == 0x14, "test kit reads the mask here");
-_Static_assert(offsetof(struct Threat, scratch) == 0x26C, "layout");
+_Static_assert(offsetof(struct Threat, scratch) == 0x51C, "layout");
+_Static_assert(0x0203E000 + sizeof(struct Threat) <= 0x0203EA80, "runs into gRewind (link.ld)");
 
 extern struct Threat gThreat;
 #define T (&gThreat)
 #define MAGIC 0x31524854u   /* "THR1" */
 
 /* Lets anyone identify a patched ROM. */
-__attribute__((used)) static const char kVersion[] = "AW1QoL v0.1.1";
+__attribute__((used)) static const char kVersion[14] = "AW1QoL v0.2";    /* fixed size: the layout stays put */
 
 /* The game reads 15 colours starting at a phase of 0..14, so the cycle is stored twice. */
 static const u16 kRedCycle[2 * CYCLE_LEN] = { THREAT_RED_CYCLE, THREAT_RED_CYCLE };
@@ -242,10 +243,11 @@ static u32 elapsed(u32 start)
     return d >= SCANLINES ? d - SCANLINES : d;
 }
 
-/* Upper estimate, in scanlines, of one movement fill: about one scanline per cell of the move diamond. */
+/* Upper estimate, in scanlines, of one movement fill: about one scanline per cell of the move diamond, plus
+ * clearing the plane (34 cycles per map cell, 1232 cycles per scanline). */
 static u32 estimated_lines(u32 move)
 {
-    return 10 + (2 * move * move + 2 * move + 1);
+    return 6 + (((u32)MAP_W * MAP_H) >> 5) + (2 * move * move + 2 * move + 1);
 }
 
 #if THREAT_RESUPPLY
@@ -519,3 +521,13 @@ void Threat_OnHideRange(void)
     give_back_colours();
     ClearBg0Tilemap();          /* the call this hook replaced */
 }
+
+#if REWIND_ENABLE
+/* Turn rewind has just put an earlier battle back: whatever was worked out for the view is stale. The on/off
+ * preference stays. A rewind is only reachable from the map menu, where nothing is borrowed; guard anyway. */
+void Threat_OnRewind(void)
+{
+    if (T->magic == MAGIC && !T->borrowed)
+        T->valid = T->shown = T->active = 0;
+}
+#endif

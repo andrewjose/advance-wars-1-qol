@@ -51,6 +51,12 @@ int main(int ac,char**av){if(ac<3)return 2;setvbuf(stdout,0,_IOLBF,0);mLogSetDef
   else if(!strcmp(C,"dump")){FILE*o=fopen(d,"wb");if(!o){printf("dump open fail %s\n",d);return 6;}for(uint32_t i=0;i<B;i++)fputc(c->busRead8(c,A+i),o);fclose(o);}
   else if(!strcmp(C,"sav_out")){void*m=0;size_t n=c->savedataClone(c,&m);FILE*o=fopen(a,"wb");fwrite(m,1,n,o);fclose(o);free(m);printf("sav %zu\n",n);}
   else if(!strcmp(C,"waitfor32")){int i,M=D;for(i=0;i<M&&c->busRead32(c,A)!=B;i++)run(0,1);printf("[%ld] waitfor32 %s after %d\n",fr,i<M?"ok":"TIMEOUT",i);}
+  else if(!strcmp(C,"waitidle")){ // waitidle MAX [N] : until phase 5 and cursor idle for N (30) frames in a row
+   int i,ok=0,M=A?A:6000,N=B?(int)B:30;for(i=0;i<M&&ok<N;i++){run(0,1);ok=(c->busRead16(c,0x0300357C)==5&&c->busRead8(c,0x030035EC)==0)?ok+1:0;}printf("[%ld] waitidle %s after %d\n",fr,ok>=N?"ok":"TIMEOUT",i);}
+  else if(!strcmp(C,"idleb")){ // idleb MAX : the same, 60 frames with the animation pause counter 0 too, tapping B while busy (dialogue)
+   int i,ok=0,M=A?A:9000;for(i=0;i<M&&ok<60;i++){run(0,1);ok=(c->busRead16(c,0x0300357C)==5&&c->busRead8(c,0x030035EC)==0&&c->busRead16(c,0x030043C8)==0)?ok+1:0;if(!ok&&i%24==23){run(2,4);run(0,4);i+=8;}}printf("[%ld] idleb %s after %d\n",fr,ok>=60?"ok":"TIMEOUT",i);}
+  else if(!strcmp(C,"goto")){ // goto X Y : move the map cursor there, reading its position after every tap
+   int i;for(i=0;i<120;i++){int cx=c->busRead16(c,0x030036A4),cy=c->busRead16(c,0x030036A6);if(cx==(int)A&&cy==(int)B)break;unsigned k=cx<(int)A?16:cx>(int)A?32:cy<(int)B?128:64;run(k,4);run(0,8);}run(0,10);if(i>=120)printf("[%ld] goto %u %u FAILED\n",fr,A,B);}
   else if(!strcmp(C,"watchw")){ // watchw ADDR LEN KEYS FRAMES : log PC of each change in range
    unsigned k=keys(d);int n=atoi(e);uint8_t*o=malloc(B);for(uint32_t i=0;i<B;i++)o[i]=c->busRead8(c,A+i);struct GBA*g=c->board;int lim=0;uint32_t f0=g->video.frameCounter;c->setKeys(c,k);while((int)(g->video.frameCounter-f0)<n&&lim<400){uint32_t p=pcof();struct ARMCore*q=c->cpu;uint32_t lr=q->gprs[14];c->step(c);for(uint32_t i=0;i<B;i++){uint8_t v=c->busRead8(c,A+i);if(v!=o[i]){printf("W %08x %02x->%02x pc=%08x lr=%08x\n",A+i,o[i],v,p,lr);o[i]=v;lim++;}}}fr+=n;free(o);}
   else if(!strcmp(C,"trace")){ // trace KEYS FRAMES OUTFILE : count executed PCs (call targets via bl) 

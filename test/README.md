@@ -97,3 +97,21 @@ mask can only over-warn).
 cd /home/claude/aw1 && test/make_states.sh && python3 test/smoke.py PATCHED.gba && test/vanilla_equiv.sh PATCHED.gba
 ```
 The reference prototype (`proto/aw1_threat_proto.gba`, rebuilt by `python3 proto/build.py`) passes all of it.
+
+## Turn rewind (v0.2)
+| file | use |
+|---|---|
+| rw_tests.py ROM CHECK [ARGS] | the acceptance checks of `../spec/SPEC-v0.2.md` 11.3: eq, veq, ui, screen, training, continue, garbage, monkey, long, hold, place, timing |
+| rw_debugload.py | negative control: the game's unused debug load on the base ROM shows what a bare load gets wrong |
+| rw_states.py | scenario states rw_* (run after make_states.sh and mkstates.py) |
+| rw_lib.py, rw_scen.py, rw_cmp.py | scripted player, the scenarios, named RAM regions |
+
+    test/make_states.sh && python3 test/mkstates.py && python3 test/rw_states.py
+    python3 test/rw_tests.py out/aw1-qol-v0.2-turn-rewind.gba eq sp
+
+The state `tall_sel` (South Cape, 32x39) is for maps beyond 20 rows and 600 tiles:
+`STATE=tall_sel ENEMY=2,3,4 WAIT=900 python3 test/fuzz_diff.py ROM 0x0203E014 40`.
+While a target is being chosen the game draws a random number every frame: pin the state (`rw_scen.fire`) before comparing two runs.
+
+The settings are read from `src/config.h`, which must match the ROM. `vanilla_equiv.sh` is now `rw_tests.py ROM veq boot`.
+New gbarun commands: `waitidle MAX [N]`, `idleb MAX` (press B until idle), `goto X Y` (move the cursor and check it got there).

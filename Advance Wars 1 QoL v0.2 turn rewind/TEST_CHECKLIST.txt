@@ -1,0 +1,46 @@
+ADVANCE WARS 1 QoL v0.2 - TURN REWIND - TEST CHECKLIST
+
+Rewind: A or SELECT on an empty tile (map menu) > Rewind 3 > Restart.
+
+SAVE TO USE
+  "Advance Wars 1 QoL v0.2 playtest saves": aw1-qol-v0.2-turn-rewind.sav (mGBA, flash carts)
+  or .srm (RetroArch). Player "Andrew", Campaign, War Room and Design Maps open.
+  Rewind is OFF in Field Training, so use Vs. Mode, War Room or Campaign.
+  Quickest way in: START, START, A, Down (Vs. Mode), A, A (New), pick a map, A, A.
+
+1 BASICS        Vs battle: move, attack, build. Then Rewind 3 > Restart.
+  - Is everything back (units, HP, funds, cities)? Does the entry now say Rewind 2?
+  - Does "No" (and B) leave everything alone?
+2 LUCK          Attack, rewind, make the same attack.
+  - Damage can differ by a few points. That is NOT a bug: the original game keeps rolling
+    while you choose the target, so it depends on how long that screen was open.
+3 CAMPAIGN      A mission with dialogue at the start of the day. Rewind mid-turn.
+  - The start-of-day dialogue must not replay; later events must still happen.
+  - Note which missions you tried.
+4 SPECIAL       Fog map, a design map (capture a city, then rewind), use a CO power, then rewind.
+  - The power and its meter must be back.
+5 LIMIT         Use all 3: the entry disappears. Start another map: 3 again.
+6 THREAT VIEW   R on a selected unit still works, before and after a rewind.
+7 BIG MAP       A map much taller than the screen.
+  For example Vs > 4P Maps > Rival Islands, or War Room > Land's End.
+  Near the bottom, select a unit, press R, then move it. Then rewind.
+  - The blue/red tiles are the same shape as the unit's normal range, and it can only
+    move there. (v0.1.1 got this wrong on tall maps; fixed in v0.2.)
+8 FEEL          - Is the quick screen redraw acceptable?
+                - Is the menu position and the flag icon right?
+
+DECISIONS FOR YOU (current choice in brackets)
+  - In hot seat, 3 uses per player, or 3 shared?  [per player]
+  - Label and icon: "Rewind 3" with the flag.     [as is]
+  - After Save + reset + Continue, the resume point counts as the turn start. [allowed]
+  - Luck: leave it as in the original (see 2), or lock it so that waiting on the target
+    screen changes nothing? Locking would change the original game's behaviour. [as original]
+
+KNOWN
+  - Switching off (or the emulator's Reset) and Continue gives the 3 uses back.
+    The A+B+SELECT+START soft reset does not.
+  - If you change Options > Visual during a turn, a rewind sets it back.
+  - After the first CO power the terrain panel sits a few pixels higher. The original
+    game does this too.
+  - Off in Field Training and link play.
+  - Not tested: real GBA hardware, other emulators, link cable, campaign after mission 1.

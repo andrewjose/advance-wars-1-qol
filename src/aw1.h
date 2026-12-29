@@ -30,7 +30,9 @@ typedef unsigned int u32;
 #define UNIT_PLANE (MAP + 0x12)             /* unit id per cell, only the units the viewer can see */
 #define TERRAIN    (MAP + 0x1432)           /* per cell: bits 0..4 terrain id, bits 5..7 owning army */
 #define ROW_OFFSET ((u16 *)(MAP + 0x4682))  /* cell index = ROW_OFFSET[y] + x */
-#define MAX_CELLS  600                      /* 30 x 20 */
+#define TILE_PLANE ((u16 *)(MAP + 0x0A22))  /* per cell: the tile drawn there (terrain is rebuilt from it) */
+#define MAX_CELLS  0x508                    /* room in each map plane. Stock maps go up to 46 x 28 = 1288 cells */
+#define DESIGN_MAP_CELLS 600                /* player-made maps are at most 30 x 20 */
 #define CELL_PIXELS_SHIFT 4                 /* a map cell is 16 x 16 pixels */
 
 /* ---- unit record ---- */
@@ -87,6 +89,10 @@ typedef unsigned int u32;
 #define SETTINGS        ((u8 *)0x03004310)
 #define S_MODE          1                   /* 0 Field Training, 1 Campaign, 2 War Room, 3 Vs */
 #define MODE_TRAINING   0
+#define S_MAP_ID        2                   /* map number */
+#define S_LINK          0x32                /* non-zero in link play (the game hides Save by it) */
+#define DESIGN_MAP_FIRST 0xA4               /* player-made maps: their tiles are not in the suspend blob */
+#define DESIGN_MAP_LAST  0xAF
 #define S_CO_ENABLED    8
 #define S_WEATHER       0x2C                /* now: 0 clear, 1 snow, 2 rain */
 #define S_WEATHER_RULE  0x2D                /* match option */
@@ -96,7 +102,7 @@ typedef unsigned int u32;
 
 /* ---- other game RAM ---- */
 #define ROW_TABLE       ((u8 **)0x03003600) /* row pointers of the plane the game is currently working on */
-#define ROW_TABLE_LEN   20
+#define ROW_TABLE_LEN   40                  /* up to 0x030036A0; the tallest map has 39 rows */
 #define WORK_W          0x20                /* map size bytes inside FLOODWORK, set by SetWorkingMapPlane */
 #define WORK_H          0x21
 #define FLOOD_ARMY      (*(u16 *)0x03004870)
@@ -110,6 +116,15 @@ typedef unsigned int u32;
 #define FRAME_COUNT     (*(u32 *)0x03004358)
 #define SFX_TICK        0x67
 #define DAY             (*(u16 *)0x03004420)
+
+/* ---- turn rewind (spec/SPEC-v0.2.md section 4) ---- */
+#define RNG_STATE       (*(u32 *)0x03001D30)
+#define CURSOR_X        (*(u16 *)0x030036A4)    /* cells */
+#define BATTLE_BLOB     ((u8 *)0x0202D000)      /* the game's buffer for the suspend save */
+#define BLOB_SIZE       0xF38                   /* same on every map */
+#define BLOB_RNG        0xDA8                   /* offset of the random number state inside the blob */
+#define BLOB_TERRAIN    0xDB8                   /* list of {x, y, u16 tile} changes, ended by tile 0xFFFF */
+#define BLOB_TERRAIN_SLOTS 92                   /* 91 changes and the end mark fit before 0xF28 */
 
 /* ---- video ---- */
 #define VCOUNT          (*(volatile u16 *)0x04000006)   /* scanline now being drawn, 0..227 */
@@ -141,5 +156,17 @@ void SyncBg0(void);                             /* request upload of BG0_MAP */
 void PalWrite(const void *src, u32 offset, u32 length);   /* into PAL_SHADOW, and schedule the upload */
 void PlaySfx(u32 id);
 int  GameMod(int a, int b);                     /* the game's signed modulo; we link no compiler library */
+
+void Game_Pack(u32 flag);                       /* battle -> suspend blob at BATTLE_BLOB; 0 = player in control */
+void Game_Unpack(void);                         /* suspend blob -> battle RAM */
+void Game_Rebuild(void);                        /* terrain plane and the whole battle screen, from RAM; blocks ~14 frames */
+void Game_InstallFrameCallbacks(void);          /* per-frame callbacks (palette cycles, camera, sprites) */
+void Game_CloseMenu(void);
+void Game_MenuRemember(void);                   /* keep the map menu cursor before opening a submenu */
+void Game_HideMapHud(void);
+void Game_OpenMenu(const void *table, u32 x, u32 a, u32 b, u32 index);
+void Game_PauseMapAnim(void);
+void Game_BackToMapMenu(void);                  /* reopen the map menu at the remembered entry */
+void Game_Memcpy(void *dst, const void *src, u32 n);
 
 #endif

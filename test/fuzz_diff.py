@@ -76,7 +76,7 @@ for n in range(N):
     if r.random()<0.15: base_wx=r.choice([1,2]); setting=3        # fixed snow / rain match
     L+=[f'poke8 0x0300433C {weather}',f'poke8 0x0300433D {setting}',f'poke8 0x0300433F {base_wx}']
     L.append(f'poke16 0x03004420 {r.choice([1,1,2,3,7])}')          # day
-    L+=['wait 2','tap R',f'wait {WAIT}',f'dump 0x02000000 0x40000 {TD}/fz_e.bin',f'dump 0x03000000 0x8000 {TD}/fz_i.bin']
+    L+=['wait 2',f'dump 0x03003600 0xA0 {TD}/fz_r.bin','tap R',f'wait {WAIT}',f'dump 0x02000000 0x40000 {TD}/fz_e.bin',f'dump 0x03000000 0x8000 {TD}/fz_i.bin']
     p=subprocess.run([os.path.join(T,'..','tools','gbarun'),rom_path,'-'],input='\n'.join(L)+'\n',text=True,capture_output=True)
     ew=open(f'{TD}/fz_e.bin','rb').read(); iw=open(f'{TD}/fz_i.bin','rb').read()
     Wd,Hd,m,info=tm.threat_mask(ew,iw,base)
@@ -84,6 +84,7 @@ for n in range(N):
     for k in matters: matters[k]+=tm.threat_mask(ew,iw,base,opts={k:False})[2]!=m
     ok=(got==m)
     # a difference that is exactly "the ROM still counts units that will crash before they move" is counted on its own
+    if iw[0x3600:0x36A0]!=open(f'{TD}/fz_r.bin','rb').read(): ok=False; print('the row pointer table was not put back')
     doom=not ok and got==tm.threat_mask(ew,iw,base,opts={'crash':'count'})[2]
     bad+=not ok and not doom; doomed+=doom
     print(f'seed {seed0+n}: {"OK " if ok else "DOOMED" if doom else "DIFF"} enemies={ne} {info} model={len(m)} rom={len(got)}')

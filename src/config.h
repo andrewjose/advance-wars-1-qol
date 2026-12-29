@@ -1,5 +1,6 @@
-/* config.h: every player-visible choice of the threat view, one constant each.
- * "Dn" refers to the decision table in spec/SPEC-v0.1.md section 3. */
+/* config.h: every player-visible choice, one constant each. First the threat view, then turn rewind.
+ * "Dn" refers to the decision table in spec/SPEC-v0.1.md section 3, "Rn" to spec/SPEC-v0.2.md section 3.
+ * build.py and the tests read the numeric REWIND_ settings from this file, so keep them plain numbers. */
 #ifndef AW1QOL_CONFIG_H
 #define AW1QOL_CONFIG_H
 
@@ -32,5 +33,16 @@
     RGB15(0, 9, 31), RGB15(1, 10, 31), RGB15(2, 12, 31), RGB15(3, 13, 31), RGB15(5, 15, 31), RGB15(6, 16, 31), \
     RGB15(7, 18, 31), RGB15(8, 19, 31), RGB15(7, 18, 31), RGB15(6, 16, 31), RGB15(5, 15, 31), RGB15(3, 13, 31), \
     RGB15(2, 12, 31), RGB15(1, 10, 31), RGB15(0, 9, 31)
+
+/* ------------------------------------------------------------------------------------- turn rewind (v0.2) */
+#define REWIND_ENABLE           1   /* 0 = build without the feature (threat range only, v0.1.1 plus the map-size fix) */
+#define REWIND_USES             3   /* R1: uses per map, 1..9 */
+#define REWIND_USES_PER_ARMY    1   /* R2: 1 = each army has its own uses (hot seat), 0 = one shared counter */
+#define REWIND_CONFIRM          1   /* R3: 1 = "No / Restart" question first */
+#define REWIND_MENU_POS         4   /* R4: index among the 6 original map menu entries; 4 = between Save and Options */
+#define REWIND_LABEL            "Rewind "       /* R5: at most 7 characters; the number of uses left follows */
+#define REWIND_ICON             "\x8c"          /* R5: menu icon code (the flag that Yield uses) */
+#define REWIND_IN_TRAINING      0   /* R7: 0 = never offered in Field Training */
+/* R6 (after Continue the resume point counts as the start of the turn) needs no code; see spec section 13. */
 
 #endif
