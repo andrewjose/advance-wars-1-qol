@@ -15,6 +15,6 @@ Base ROM: `Advance Wars (USA).gba`, CRC32 DBEF116C, SHA-1 d0a0a4cfe9b95ac7118f7e
 | `docs/1-overview.md` | what it does, in plain words |
 | `docs/2-engineering.md` | how it works, for software engineers |
 | `docs/3-technical.md` | addresses, hooks, build, dead ends (full map in `spec/`) |
-| `RESUME.md` | project state and commands |
+| `docs/RESUME.md` | project state and commands |
 | `local-suite/README.md` | the test suite |
 | `review/REVIEW-v0.1.md` | the independent review |
