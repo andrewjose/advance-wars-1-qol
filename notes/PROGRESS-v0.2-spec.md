@@ -42,3 +42,25 @@ If cut off: restart the spec agent; findings below are runtime-checked unless ma
   Suspend save + reset + Continue: entry present, snapshot = resume point, uses back to 3 only on day 1.
 - No CO power themes in AW1 (same song id 0xD1 before and after): no music call needed.
 - Test tooling added in scratch: gbarun commands waitidle, goto X Y, waitfor8 (to be added to tools/gbarun.c by the implementer).
+
+## Checkpoint 3 (prototype complete, all experiments done; next: write spec/SPEC-v0.2.md)
+- Confirm step: selecting the entry opens a two-line menu ("No" first, "Restart") through the game's own submenu call
+  0x08019394(table, x, 1, 1, index) the way Options does; B or "No" returns to the map menu (0x0802E624). Works.
+- Rebuild is a blocking routine of about 14 frames (the game's own; screen redraws once, no fade). Snapshot at turn start costs
+  134K..155K cycles (half a frame).
+- Equivalence harness (rewind -> state equals turn start; rewind + same inputs -> same state; + End + AI turn -> same state):
+  PASS on Spann Island Vs fog off, fog on (own tank destroyed by a counter, hidden enemies revealed), War Room, Campaign mission 1
+  day 2 (mission script alive in slot 1), 30x20 four-army design map with a completed capture and two human armies.
+- Vanilla comparison (rewind never used, 2-3 turns): hack and base differ only in the hack's RAM block, the 0x0202D000 scratch
+  buffer, menu drawing buffers, frame counters, sound buffer, stack. All named state regions equal.
+- H5 fires exactly once per human turn (not on Unit/Intel screens, fights, builds, Save, CO power). 3 uses then the entry disappears.
+  Hot-seat: counters are per army. Field Training: map menu cannot be opened there at all in lesson 1; feature off in mode 0.
+- v0.1 smoke 9/9 and fuzz 60/60 pass on the prototype; threat mask identical before/after a rewind. test/vanilla_equiv.sh fails
+  by design (byte-compares all RAM) and must be redefined in v0.2.
+- Coordinator rule (history rewrite in progress): no git writes from this agent; tracked files use repo-relative paths only.
+
+## DONE: spec/SPEC-v0.2.md written (cloud + project spec/ folder, SHA-1 a2065ab078e70a715ee9795428bf7afc74d2d610)
+- Nothing else was added to the project folder by this agent (this notes file and the spec). No ROM copied, no git command run.
+- Next: Sonnet implements SPEC-v0.2 section 12 steps 1..11; reviewer reads sections 3, 5, 10, 11, 13.
+- Decisions left to Andrew: R2 (3 uses per army vs shared), R5 (label wording), R6 (after Continue the resume point is the rewind point).
+- Cloud scratch spec02/ holds the prototype and harness; the spec's section 14 reproduces the essential source.
